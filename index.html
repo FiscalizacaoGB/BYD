@@ -136,6 +136,8 @@ label{
 input[type=text],
 input[type=date],
 input[type=time],
+input[type=email],
+input[type=password],
 textarea{
 
     width:100%;
@@ -147,6 +149,12 @@ textarea{
     border-radius:8px;
 
     font-size:15px;
+
+}
+
+input[readonly]{
+
+    background:#f5f5f5;
 
 }
 
@@ -204,6 +212,12 @@ table input[type=radio]{
     transform:scale(1.3);
 
     cursor:pointer;
+
+}
+
+tr.marcado-nok td{
+
+    background:#fdecea;
 
 }
 
@@ -303,6 +317,14 @@ button:hover{
 
 }
 
+button:disabled{
+
+    opacity:.6;
+
+    cursor:wait;
+
+}
+
 #loading{
 
     display:none;
@@ -312,6 +334,250 @@ button:hover{
     font-weight:bold;
 
     color:#0B2545;
+
+}
+
+.hidden{
+
+    display:none !important;
+
+}
+
+/* ---------- LOGIN / CADASTRO ---------- */
+
+.usuario{
+
+    margin-left:auto;
+
+    text-align:right;
+
+    font-size:14px;
+
+}
+
+.usuario b{
+
+    display:block;
+
+    font-size:16px;
+
+}
+
+.usuario button{
+
+    margin-top:6px;
+
+    padding:6px 14px;
+
+    font-size:13px;
+
+    background:transparent;
+
+    color:white;
+
+    border:1px solid rgba(255,255,255,.5);
+
+}
+
+.acesso{
+
+    max-width:460px;
+
+}
+
+.abas-acesso{
+
+    display:flex;
+
+    gap:8px;
+
+    margin-bottom:20px;
+
+}
+
+.abas-acesso button{
+
+    flex:1;
+
+    padding:12px;
+
+    font-size:15px;
+
+    background:#f1f1f1;
+
+    color:#0B2545;
+
+}
+
+.abas-acesso button.ativo{
+
+    background:#0B2545;
+
+    color:white;
+
+}
+
+.campo{
+
+    margin-bottom:14px;
+
+}
+
+.acesso form button[type=submit]{
+
+    width:100%;
+
+    margin-top:6px;
+
+}
+
+.aviso-acesso{
+
+    background:#fff8d6;
+
+    border:1px solid #F7C600;
+
+    border-radius:8px;
+
+    padding:10px 12px;
+
+    font-size:13px;
+
+    margin-bottom:16px;
+
+    line-height:1.4;
+
+}
+
+.link-acesso{
+
+    display:block;
+
+    margin-top:14px;
+
+    text-align:center;
+
+    color:#0B2545;
+
+    font-size:14px;
+
+    cursor:pointer;
+
+    text-decoration:underline;
+
+}
+
+.erro-acesso{
+
+    margin-top:12px;
+
+    color:#c62828;
+
+    font-weight:bold;
+
+    font-size:14px;
+
+}
+
+/* ---------- SUCESSO ---------- */
+
+.sucesso{
+
+    max-width:560px;
+
+    text-align:center;
+
+}
+
+.sucesso .selo{
+
+    width:70px;
+
+    height:70px;
+
+    border-radius:50%;
+
+    background:#e8f5e9;
+
+    color:#2e7d32;
+
+    font-size:38px;
+
+    line-height:70px;
+
+    margin:0 auto 14px;
+
+}
+
+.sucesso .protocolo{
+
+    display:inline-block;
+
+    margin:12px 0 6px;
+
+    padding:10px 18px;
+
+    border:2px dashed #0B2545;
+
+    border-radius:10px;
+
+    font-family:"Courier New", monospace;
+
+    font-size:24px;
+
+    font-weight:bold;
+
+    color:#0B2545;
+
+    letter-spacing:1px;
+
+}
+
+.sucesso .nc{
+
+    margin:14px 0;
+
+    padding:10px 12px;
+
+    border-radius:8px;
+
+    font-weight:bold;
+
+}
+
+.sucesso .nc.tem{
+
+    background:#fdecea;
+
+    color:#c62828;
+
+}
+
+.sucesso .nc.zero{
+
+    background:#e8f5e9;
+
+    color:#2e7d32;
+
+}
+
+.sucesso .botoes{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:10px;
+
+    margin-top:18px;
+
+}
+
+.sucesso .botoes .sec{
+
+    background:#0B2545;
+
+    color:white;
 
 }
 
@@ -337,6 +603,14 @@ button:hover{
 
     }
 
+    .usuario{
+
+        margin-left:0;
+
+        text-align:center;
+
+    }
+
 }
 
 </style>
@@ -357,9 +631,99 @@ button:hover{
 
 </div>
 
+<div class="usuario hidden" id="usuarioTopo">
+
+<span>Vistoriador</span>
+
+<b id="usuarioNome"></b>
+
+<span id="usuarioMatricula"></span><br>
+
+<button type="button" onclick="sair()">Sair</button>
+
+</div>
+
 </header>
 
-<div class="container">
+<!-- ===========================
+     LOGIN / PRIMEIRO ACESSO
+=========================== -->
+
+<div class="container acesso hidden" id="telaAcesso">
+
+    <div class="abas-acesso">
+
+        <button type="button" class="ativo" data-aba="login" onclick="trocarAba('login')">Entrar</button>
+
+        <button type="button" data-aba="cadastro" onclick="trocarAba('cadastro')">Primeiro acesso</button>
+
+    </div>
+
+    <form id="formLogin" onsubmit="entrar(event)">
+
+        <div class="campo">
+            <label for="loginMatricula">Matrícula</label>
+            <input id="loginMatricula" type="text" maxlength="20" autocomplete="username" required>
+        </div>
+
+        <div class="campo">
+            <label for="loginSenha">Senha</label>
+            <input id="loginSenha" type="password" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" id="btnEntrar">ENTRAR</button>
+
+        <a class="link-acesso" onclick="trocarAba('cadastro')">Primeiro acesso? Faça seu cadastro</a>
+
+    </form>
+
+    <form id="formCadastro" class="hidden" onsubmit="cadastrar(event)">
+
+        <div class="aviso-acesso">
+            Só é permitido <b>1 cadastro por celular</b>: depois do seu cadastro, este aparelho não cadastra outro vistoriador.
+            Para entrar, use sua matrícula e senha em qualquer celular. Esqueceu a senha? Peça para a operação liberar um novo cadastro.
+        </div>
+
+        <div class="campo">
+            <label for="cadNome">Nome completo</label>
+            <input id="cadNome" type="text" maxlength="120" autocomplete="name" required>
+        </div>
+
+        <div class="campo">
+            <label for="cadMatricula">Matrícula</label>
+            <input id="cadMatricula" type="text" maxlength="20" required>
+        </div>
+
+        <div class="campo">
+            <label for="cadEmail">E-mail</label>
+            <input id="cadEmail" type="email" maxlength="120" autocomplete="email" required>
+        </div>
+
+        <div class="campo">
+            <label for="cadSenha">Crie uma senha (mínimo 6 caracteres)</label>
+            <input id="cadSenha" type="password" minlength="6" autocomplete="new-password" required>
+        </div>
+
+        <div class="campo">
+            <label for="cadSenha2">Repita a senha</label>
+            <input id="cadSenha2" type="password" minlength="6" autocomplete="new-password" required>
+        </div>
+
+        <button type="submit" id="btnCadastrar">CADASTRAR</button>
+
+        <a class="link-acesso" onclick="trocarAba('login')">Já tenho cadastro</a>
+
+    </form>
+
+    <div class="erro-acesso" id="erroAcesso"></div>
+
+</div>
+
+<!-- ===========================
+     VISTORIA
+=========================== -->
+
+<div class="container hidden" id="telaVistoria">
 
 <div class="section">
 
@@ -415,6 +779,44 @@ readonly>
 id="hora"
 type="time"
 readonly>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<div class="section-title">
+
+Vistoriador
+
+</div>
+
+<div class="grid3">
+
+<div>
+
+<label>Nome</label>
+
+<input id="vistNome" type="text" readonly>
+
+</div>
+
+<div>
+
+<label>Matrícula</label>
+
+<input id="vistMatricula" type="text" readonly>
+
+</div>
+
+<div>
+
+<label>E-mail</label>
+
+<input id="vistEmail" type="text" readonly>
 
 </div>
 
@@ -547,8 +949,7 @@ Checklist da Inspeção
 
     <textarea
         id="observacoes"
-        placeholder="Digite observações adicionais...">
-    </textarea>
+        placeholder="Digite observações adicionais..."></textarea>
 
 </div>
 
@@ -585,11 +986,46 @@ Checklist da Inspeção
 
 </div>
 
+<!-- ===========================
+     RELATÓRIO ENVIADO
+=========================== -->
+
+<div class="container sucesso hidden" id="telaSucesso">
+
+    <div class="selo">✓</div>
+
+    <h2>Relatório enviado</h2>
+
+    <div>Protocolo da vistoria</div>
+
+    <div class="protocolo" id="sucProtocolo"></div>
+
+    <div id="sucInfo" style="font-size:14px;color:#555;"></div>
+
+    <div class="nc" id="sucNc"></div>
+
+    <div class="botoes">
+
+        <button type="button" id="btnBaixarPdf" onclick="baixarPdf()">BAIXAR PDF</button>
+
+        <button type="button" class="sec" onclick="novaVistoria()">NOVA VISTORIA</button>
+
+    </div>
+
+</div>
+
 <!-- ==========================================================
      INÍCIO DO JAVASCRIPT
 =========================================================== -->
 
 <script>
+
+/* ==========================================================
+   CONFIGURAÇÃO GOOGLE APPS SCRIPT
+   Mesma URL /exec do Atendimento (o código da vistoria está no arquivo Vistoria.gs do mesmo projeto)
+========================================================== */
+
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbx5pL45nxusVk60sCW3Ak_LM_LPkHDUztcfWIQaz7Kb-8LfFYNhPTPsxDvB8JOO_-Ut/exec";
 
 /* ==========================================================
    CONFIGURAÇÕES
@@ -607,7 +1043,11 @@ const APP = {
         frontal:[],
         limpeza:[],
         seguranca:[]
-    }
+    },
+
+    sessao:null,     // { matricula, nome, email, token }
+
+    ultimoPdf:null   // { nome, base64 } do último relatório enviado
 
 };
 
@@ -650,7 +1090,8 @@ itens:[
 }
 
 ];
-    /* ==========================================================
+
+/* ==========================================================
    INICIALIZAÇÃO
 ========================================================== */
 
@@ -658,17 +1099,296 @@ document.addEventListener("DOMContentLoaded", iniciarSistema);
 
 function iniciarSistema(){
 
+    idAparelho();
+
+    // pede ao navegador para não apagar os dados deste site (onde fica a identificação do celular)
+    try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
     preencherDataHora();
 
     criarChecklist();
 
     configurarFotos();
 
-    obterGPS();
-
     document
         .getElementById("btnGerar")
         .addEventListener("click", gerarRelatorio);
+
+    conferirSessao();
+
+}
+
+/* ==========================================================
+   API
+========================================================== */
+
+async function chamarApi(corpo){
+
+    let resposta;
+
+    try{
+
+        resposta = await fetch(WEB_APP_URL,{
+            method:"POST",
+            headers:{ "Content-Type":"text/plain;charset=utf-8" },
+            body:JSON.stringify(corpo)
+        });
+
+    }catch(e){
+
+        throw new Error("Sem conexão com o servidor. Confira a internet e tente de novo.");
+
+    }
+
+    const texto = await resposta.text();
+
+    try{
+        return JSON.parse(texto);
+    }catch(e){
+        throw new Error("O servidor não respondeu corretamente. Tente de novo em instantes.");
+    }
+
+}
+
+/* ==========================================================
+   IDENTIFICAÇÃO DO CELULAR (1 cadastro por aparelho)
+========================================================== */
+
+function idAparelho(){
+
+    let id = null;
+
+    try{ id = localStorage.getItem("vistoriaAparelho"); }catch(e){}
+
+    if(!id){
+        const m = document.cookie.match(/(?:^|; )vistoriaAparelho=([^;]+)/);
+        if(m) id = decodeURIComponent(m[1]);
+    }
+
+    if(!id || !/^[A-Za-z0-9-]{16,64}$/.test(id)){
+        id = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : "ap-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    }
+
+    try{ localStorage.setItem("vistoriaAparelho", id); }catch(e){}
+
+    document.cookie = "vistoriaAparelho=" + encodeURIComponent(id) + "; max-age=315360000; path=/; SameSite=Lax";
+
+    return id;
+
+}
+
+/* ==========================================================
+   LOGIN / CADASTRO / SESSÃO
+========================================================== */
+
+function trocarAba(aba){
+
+    document.querySelectorAll(".abas-acesso button").forEach(b=>
+        b.classList.toggle("ativo", b.dataset.aba===aba)
+    );
+
+    document.getElementById("formLogin").classList.toggle("hidden", aba!=="login");
+    document.getElementById("formCadastro").classList.toggle("hidden", aba!=="cadastro");
+    document.getElementById("erroAcesso").textContent = "";
+
+}
+
+function mostrarTela(qual){
+
+    document.getElementById("telaAcesso").classList.toggle("hidden", qual!=="acesso");
+    document.getElementById("telaVistoria").classList.toggle("hidden", qual!=="vistoria");
+    document.getElementById("telaSucesso").classList.toggle("hidden", qual!=="sucesso");
+    document.getElementById("usuarioTopo").classList.toggle("hidden", qual==="acesso");
+    window.scrollTo(0,0);
+
+}
+
+function salvarSessao(r){
+
+    APP.sessao = {
+        matricula:r.vistoriador.matricula,
+        nome:r.vistoriador.nome,
+        email:r.vistoriador.email,
+        token:r.token
+    };
+
+    try{ localStorage.setItem("vistoriaSessao", JSON.stringify(APP.sessao)); }catch(e){}
+
+    abrirVistoria();
+
+}
+
+function abrirVistoria(){
+
+    const s = APP.sessao;
+
+    document.getElementById("usuarioNome").textContent = s.nome;
+    document.getElementById("usuarioMatricula").textContent = "Matrícula " + s.matricula;
+    document.getElementById("vistNome").value = s.nome;
+    document.getElementById("vistMatricula").value = s.matricula;
+    document.getElementById("vistEmail").value = s.email;
+
+    preencherDataHora();
+    obterGPS();
+    mostrarTela("vistoria");
+
+}
+
+function mostrarAcesso(mensagem){
+
+    APP.sessao = null;
+
+    try{ localStorage.removeItem("vistoriaSessao"); }catch(e){}
+
+    mostrarTela("acesso");
+    trocarAba("login");
+
+    document.getElementById("erroAcesso").textContent = mensagem || "";
+
+}
+
+/* Ao abrir: se já tem sessão salva, confere com o servidor e entra direto */
+async function conferirSessao(){
+
+    let salva = null;
+
+    try{ salva = JSON.parse(localStorage.getItem("vistoriaSessao") || "null"); }catch(e){}
+
+    if(!salva || !salva.token){
+        mostrarAcesso();
+        return;
+    }
+
+    APP.sessao = salva;
+    abrirVistoria(); // abre já e confere em seguida (funciona mesmo com internet lenta)
+
+    try{
+
+        const r = await chamarApi({
+            acao:"sessaoVistoriador",
+            matricula:salva.matricula,
+            token:salva.token,
+            aparelho:idAparelho()
+        });
+
+        if(r.ok){
+            APP.sessao.nome = r.vistoriador.nome;
+            APP.sessao.email = r.vistoriador.email;
+            try{ localStorage.setItem("vistoriaSessao", JSON.stringify(APP.sessao)); }catch(e){}
+            document.getElementById("usuarioNome").textContent = APP.sessao.nome;
+            document.getElementById("vistNome").value = APP.sessao.nome;
+            document.getElementById("vistEmail").value = APP.sessao.email;
+        }
+        else if(r.sessao===false){
+            mostrarAcesso(r.erro);
+        }
+
+    }catch(e){
+        // sem internet agora: continua com a sessão salva; o envio confere de novo
+    }
+
+}
+
+async function entrar(ev){
+
+    ev.preventDefault();
+
+    const erro = document.getElementById("erroAcesso");
+    const btn = document.getElementById("btnEntrar");
+
+    erro.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "ENTRANDO...";
+
+    try{
+
+        const r = await chamarApi({
+            acao:"loginVistoriador",
+            matricula:document.getElementById("loginMatricula").value.trim(),
+            senha:document.getElementById("loginSenha").value,
+            aparelho:idAparelho()
+        });
+
+        if(!r.ok){
+            if(r.liberado) trocarAba("cadastro");
+            throw new Error(r.erro || "Não foi possível entrar.");
+        }
+
+        document.getElementById("loginSenha").value = "";
+        salvarSessao(r);
+
+    }catch(e){
+
+        erro.textContent = e.message;
+
+    }finally{
+
+        btn.disabled = false;
+        btn.textContent = "ENTRAR";
+
+    }
+
+}
+
+async function cadastrar(ev){
+
+    ev.preventDefault();
+
+    const erro = document.getElementById("erroAcesso");
+    const btn = document.getElementById("btnCadastrar");
+    const senha = document.getElementById("cadSenha").value;
+
+    erro.textContent = "";
+
+    if(senha !== document.getElementById("cadSenha2").value){
+        erro.textContent = "As senhas não são iguais.";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "CADASTRANDO...";
+
+    try{
+
+        const r = await chamarApi({
+            acao:"cadastroVistoriador",
+            nome:document.getElementById("cadNome").value.trim(),
+            matricula:document.getElementById("cadMatricula").value.trim(),
+            email:document.getElementById("cadEmail").value.trim(),
+            senha:senha,
+            aparelho:idAparelho()
+        });
+
+        if(!r.ok) throw new Error(r.erro || "Não foi possível cadastrar.");
+
+        document.getElementById("formCadastro").reset();
+        salvarSessao(r);
+
+    }catch(e){
+
+        erro.textContent = e.message;
+
+    }finally{
+
+        btn.disabled = false;
+        btn.textContent = "CADASTRAR";
+
+    }
+
+}
+
+async function sair(){
+
+    const s = APP.sessao;
+
+    if(s){
+        chamarApi({ acao:"sairVistoriador", matricula:s.matricula, token:s.token, aparelho:idAparelho() }).catch(()=>{});
+    }
+
+    limparFormulario();
+    mostrarAcesso();
 
 }
 
@@ -680,8 +1400,11 @@ function preencherDataHora(){
 
     const agora = new Date();
 
+    // data local (o toISOString usa o horário de Londres e, depois das 21h, mostrava o dia seguinte)
     document.getElementById("data").value =
-        agora.toISOString().split("T")[0];
+        agora.getFullYear() + "-" +
+        String(agora.getMonth()+1).padStart(2,"0") + "-" +
+        String(agora.getDate()).padStart(2,"0");
 
     document.getElementById("hora").value =
         agora.toLocaleTimeString("pt-BR",{
@@ -697,6 +1420,20 @@ function preencherDataHora(){
 /* ==========================================================
    CRIAR CHECKLIST
 ========================================================== */
+
+function idItem(item){
+
+    return item
+
+        .normalize("NFD")
+
+        .replace(/[̀-ͯ]/g,"")
+
+        .replace(/\s+/g,"_")
+
+        .toLowerCase();
+
+}
 
 function criarChecklist(){
 
@@ -722,19 +1459,11 @@ function criarChecklist(){
 
         grupo.itens.forEach(item=>{
 
-            const id=item
-
-                .normalize("NFD")
-
-                .replace(/[\u0300-\u036f]/g,"")
-
-                .replace(/\s+/g,"_")
-
-                .toLowerCase();
+            const id=idItem(item);
 
             tbody.innerHTML+=`
 
-            <tr>
+            <tr id="linha_${id}">
 
                 <td>${item}</td>
 
@@ -780,6 +1509,13 @@ function criarChecklist(){
 
         });
 
+    });
+
+    // destaca a linha marcada como ❌
+    tbody.querySelectorAll("input[type=radio]").forEach(r=>{
+        r.addEventListener("change",()=>{
+            document.getElementById("linha_"+r.name).classList.toggle("marcado-nok", r.value==="NOK" && r.checked);
+        });
     });
 
 }
@@ -944,9 +1680,9 @@ function coletarDados(){
 
     const dados = {
 
-        idRelatorio: crypto.randomUUID(),
+        idRelatorio: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "r-" + Date.now() + "-" + Math.random().toString(36).slice(2),
 
-        versao: "1.0",
+        versao: "2.0",
 
         geradoEm: agora.toISOString(),
 
@@ -987,15 +1723,7 @@ function coletarDados(){
 
         grupo.itens.forEach(item=>{
 
-            const id = item
-
-                .normalize("NFD")
-
-                .replace(/[\u0300-\u036f]/g,"")
-
-                .replace(/\s+/g,"_")
-
-                .toLowerCase();
+            const id = idItem(item);
 
             const status = document.querySelector(
 
@@ -1028,60 +1756,6 @@ function coletarDados(){
 
 }
 
-/* ==========================================================
-   BOTÃO
-========================================================== */
-
-function gerarRelatorio(){
-
-    document.getElementById("mensagem").innerHTML="";
-
-    if(document.getElementById("prefixo").value==""){
-
-        document.getElementById("mensagem").innerHTML=
-        "Informe o prefixo.";
-
-        return;
-
-    }
-
-    if(document.getElementById("placa").value==""){
-
-        document.getElementById("mensagem").innerHTML=
-        "Informe a placa.";
-
-        return;
-
-    }
-
-    const dados=coletarDados();
-
-    console.clear();
-
-    console.log(dados);
-
-    document.getElementById("loading").style.display="block";
-
-    /*
-        Próxima etapa:
-        enviar para o Google Apps Script
-    */
-
-}
-    /* ==========================================================
-   CONFIGURAÇÃO GOOGLE APPS SCRIPT
-========================================================== */
-
-/*
-   COLE A URL DO WEB APP AQUI APÓS O DEPLOY
-*/
-
-const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyTKd_zmIQHhxVuXRtMri6L16m-v7wpYxQKOIsIRXoEe2kocpDmTNNPLz6U1obeMsqU/exec";
-
-
-/* ==========================================================
-   CONVERTER FOTO PARA BASE64
-========================================================== */
 /* ==========================================================
    REDUZIR FOTO
 ========================================================== */
@@ -1146,6 +1820,8 @@ function reduzirImagem(file){
 
             };
 
+            img.onerror = reject;
+
             img.src = e.target.result;
 
         };
@@ -1175,38 +1851,19 @@ async function prepararFotos(){
 
     };
 
-    for(const file of APP.fotos.frontal){
+    for(const grupo of Object.keys(fotos)){
 
-        fotos.frontal.push({
+        for(const file of APP.fotos[grupo]){
 
-            nome:file.name,
+            fotos[grupo].push({
 
-            base64:await reduzirImagem(file)
+                nome:file.name,
 
-        });
+                base64:await reduzirImagem(file)
 
-    }
+            });
 
-    for(const file of APP.fotos.limpeza){
-
-        fotos.limpeza.push({
-
-            nome:file.name,
-
-            base64:await reduzirImagem(file)
-        });
-
-    }
-
-    for(const file of APP.fotos.seguranca){
-
-        fotos.seguranca.push({
-
-            nome:file.name,
-
-            base64:await reduzirImagem(file)
-
-        });
+        }
 
     }
 
@@ -1219,74 +1876,96 @@ async function prepararFotos(){
    ENVIAR PARA O GOOGLE APPS SCRIPT
 ========================================================== */
 
+let envioPendente = null; // guarda o envio que falhou para reenviar com o mesmo ID (não duplica)
+
 async function enviarRelatorio(){
+
+    const btn = document.getElementById("btnGerar");
+    const loading = document.getElementById("loading");
+
+    btn.disabled = true;
+    loading.style.display = "block";
+    loading.textContent = "Preparando fotos...";
 
     try{
 
-        document.getElementById("loading").style.display="block";
+        preencherDataHora();
 
-       const dados = coletarDados();
+        const dados = coletarDados();
 
-dados.fotos = await prepararFotos();
+        // se o último envio falhou e nada mudou, reaproveita o mesmo ID para não gerar 2 protocolos
+        if(envioPendente && envioPendente.assinatura === assinatura(dados)){
+            dados.idRelatorio = envioPendente.idRelatorio;
+        }
+        envioPendente = { idRelatorio:dados.idRelatorio, assinatura:assinatura(dados) };
 
-console.log("OBJETO:");
-console.log(dados);
+        dados.fotos = await prepararFotos();
 
-console.log("JSON:");
-console.log(JSON.stringify(dados));
+        loading.textContent = "Gerando relatório e PDF... (pode levar alguns segundos)";
 
-alert(JSON.stringify(dados).substring(0,500));
+        const s = APP.sessao;
 
-const resposta = await fetch(
-    WEB_APP_URL,
-    {
-        method: "POST",
-        headers: {
-            "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: JSON.stringify(dados)
-    }
-);
+        const r = await chamarApi(Object.assign({
+            acao:"enviarVistoria",
+            matricula:s.matricula,
+            token:s.token,
+            aparelho:idAparelho()
+        }, dados));
 
-
-        const json = await resposta.json();
-
-        document.getElementById("loading").style.display="none";
-
-        if(json.status=="ok"){
-
-            alert("Relatório enviado com sucesso.");
-
-            console.log(json);
-
+        if(r.sessao===false){
+            envioPendente = null;
+            mostrarAcesso(r.erro + " Seus dados da vistoria continuam na tela depois do login.");
+            return;
         }
 
-        else{
+        if(!r.ok) throw new Error(r.erro || "Não foi possível enviar o relatório.");
 
-            alert(json.message);
-
-        }
+        envioPendente = null;
+        sucesso(r);
 
     }
 
-catch(e){
+    catch(e){
 
-    console.error(e);
+        console.error(e);
 
-    erro("Erro ao enviar relatório.");
+        erro(e.message || "Erro ao enviar relatório.");
+
+    }
+
+    finally{
+
+        btn.disabled = false;
+        loading.style.display = "none";
+        loading.textContent = "Gerando relatório...";
+
+    }
 
 }
+
+function assinatura(d){
+
+    return JSON.stringify([d.prefixo, d.placa, d.observacoes, d.checklist,
+        Object.keys(APP.fotos).map(k=>APP.fotos[k].map(f=>f.name+f.size).join("|"))]);
 
 }
 
 
 /* ==========================================================
-   ALTERAR BOTÃO
+   BOTÃO
 ========================================================== */
 
 async function gerarRelatorio(){
 
     document.getElementById("mensagem").innerHTML="";
+
+    if(!APP.sessao){
+
+        mostrarAcesso("Entre com sua matrícula e senha.");
+
+        return;
+
+    }
 
     if(document.getElementById("prefixo").value.trim()==""){
 
@@ -1309,7 +1988,8 @@ async function gerarRelatorio(){
     await enviarRelatorio();
 
 }
-    /* ==========================================================
+
+/* ==========================================================
    LIMPAR FORMULÁRIO
 ========================================================== */
 
@@ -1318,6 +1998,7 @@ function limparFormulario(){
     document.getElementById("prefixo").value="";
     document.getElementById("placa").value="";
     document.getElementById("observacoes").value="";
+    document.getElementById("mensagem").innerHTML="";
 
     preencherDataHora();
 
@@ -1346,11 +2027,59 @@ function sucesso(resposta){
 
     document.getElementById("loading").style.display="none";
 
-    alert("Relatório enviado com sucesso.");
-
     console.log(resposta);
 
+    APP.ultimoPdf = resposta.pdfBase64 ? { nome:resposta.pdfNome, base64:resposta.pdfBase64 } : null;
+
+    document.getElementById("sucProtocolo").textContent = resposta.protocolo;
+
+    document.getElementById("sucInfo").textContent =
+        "Registrado em " + resposta.registradaEm + " por " + APP.sessao.nome + " (matrícula " + APP.sessao.matricula + ")" +
+        (resposta.repetido ? " · este relatório já tinha sido recebido" : "");
+
+    const nc = document.getElementById("sucNc");
+    const n = Number(resposta.naoConformidades) || 0;
+    nc.className = "nc " + (n ? "tem" : "zero");
+    nc.textContent = n
+        ? "⚠ " + n + (n===1 ? " não conformidade registrada" : " não conformidades registradas") + ". A operação será avisada pelo portal."
+        : "Todos os itens conformes.";
+
+    document.getElementById("btnBaixarPdf").classList.toggle("hidden", !APP.ultimoPdf);
+
     limparFormulario();
+    mostrarTela("sucesso");
+
+}
+
+function baixarPdf(){
+
+    const p = APP.ultimoPdf;
+
+    if(!p) return;
+
+    const bin = atob(p.base64);
+    const bytes = new Uint8Array(bin.length);
+
+    for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+
+    const url = URL.createObjectURL(new Blob([bytes],{ type:"application/pdf" }));
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = p.nome || "vistoria.pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+
+}
+
+function novaVistoria(){
+
+    APP.ultimoPdf = null;
+    limparFormulario();
+    mostrarTela("vistoria");
 
 }
 
@@ -1362,6 +2091,9 @@ function sucesso(resposta){
 function erro(mensagem){
 
     document.getElementById("loading").style.display="none";
+
+    document.getElementById("mensagem").innerHTML = "";
+    document.getElementById("mensagem").textContent = mensagem;
 
     alert(mensagem);
 
@@ -1376,7 +2108,7 @@ console.log("Vehicle Inspection System");
 
 console.log("Cidade Sol");
 
-console.log("Versão 1.0");
+console.log("Versão 2.0");
 
 </script>
 
